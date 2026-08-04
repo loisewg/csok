@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cows & Bulls – Multi‑Group</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: system-ui, -apple-system, sans-serif;
+        background: #f5f7fb;
+        padding: 2rem;
+        color: #1e293b;
+      }
+      .container {
+        max-width: 1100px;
+        margin: 0 auto;
+      }
+      h1 {
+        font-size: 2rem;
+        font-weight: 600;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+      .card {
+        background: white;
+        border-radius: 16px;
+        padding: 1.5rem;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+        margin-bottom: 1.5rem;
+      }
+      .card h2 {
+        font-size: 1.25rem;
+        font-weight: 500;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .flex-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        align-items: flex-end;
+      }
+      .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+        flex: 1 1 200px;
+      }
+      .form-group label {
+        font-size: 0.85rem;
+        font-weight: 500;
+        color: #475569;
+      }
+      .form-group input,
+      .form-group select {
+        padding: 0.6rem 0.8rem;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        font-size: 1rem;
+        background: white;
+        transition: border 0.2s;
+      }
+      .form-group input:focus,
+      .form-group select:focus {
+        outline: none;
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+      }
+      .btn {
+        padding: 0.6rem 1.2rem;
+        border: none;
+        border-radius: 8px;
+        font-weight: 500;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: background 0.2s, transform 0.05s;
+        background: #e2e8f0;
+        color: #1e293b;
+      }
+      .btn-primary {
+        background: #3b82f6;
+        color: white;
+      }
+      .btn-primary:hover {
+        background: #2563eb;
+      }
+      .btn-danger {
+        background: #ef4444;
+        color: white;
+      }
+      .btn-danger:hover {
+        background: #dc2626;
+      }
+      .btn:active {
+        transform: scale(0.97);
+      }
+      .btn:disabled {
+        opacity: 0.5;
+        pointer-events: none;
+      }
+      .status-msg {
+        padding: 0.75rem 1rem;
+        border-radius: 8px;
+        margin-bottom: 1rem;
+        background: #f1f5f9;
+        color: #1e293b;
+      }
+      .status-msg.error {
+        background: #fee2e2;
+        color: #991b1b;
+      }
+      .status-msg.success {
+        background: #dcfce7;
+        color: #166534;
+      }
+      .group-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 1.5rem;
+        margin-top: 1rem;
+      }
+      .group-card {
+        background: #f8fafc;
+        border-radius: 12px;
+        padding: 1rem;
+        border-left: 4px solid #94a3b8;
+      }
+      .group-card h3 {
+        font-weight: 600;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0.5rem;
+      }
+      .group-card .target {
+        font-size: 0.9rem;
+        color: #475569;
+      }
+      .group-card .secret {
+        font-size: 0.9rem;
+        color: #64748b;
+        background: #e2e8f0;
+        padding: 0.1rem 0.5rem;
+        border-radius: 4px;
+        font-family: monospace;
+      }
+      .guess-table {
+        width: 100%;
+        margin-top: 0.75rem;
+        border-collapse: collapse;
+        font-size: 0.9rem;
+      }
+      .guess-table th {
+        text-align: left;
+        font-weight: 500;
+        color: #64748b;
+        padding: 0.3rem 0.2rem;
+        border-bottom: 1px solid #e2e8f0;
+      }
+      .guess-table td {
+        padding: 0.3rem 0.2rem;
+        font-family: monospace;
+      }
+      .guess-table tr:last-child td {
+        border-bottom: none;
+      }
+      .bulls {
+        color: #16a34a;
+        font-weight: 600;
+      }
+      .cows {
+        color: #f59e0b;
+        font-weight: 600;
+      }
+      .empty-state {
+        color: #94a3b8;
+        font-style: italic;
+        margin: 0.5rem 0;
+      }
+      .inline-flex {
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .badge {
+        background: #e2e8f0;
+        padding: 0.1rem 0.6rem;
+        border-radius: 12px;
+        font-size: 0.75rem;
+        font-weight: 500;
+      }
+      .badge.win {
+        background: #22c55e;
+        color: white;
+      }
+      hr {
+        margin: 1.5rem 0;
+        border: none;
+        border-top: 1px solid #e2e8f0;
+      }
+      .footer-actions {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+      }
+      @media (max-width: 640px) {
+        body {
+          padding: 1rem;
+        }
+        .flex-row {
+          flex-direction: column;
+          align-items: stretch;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>🐄 Cows & Bulls · Multi‑Group</h1>
+
+      <!-- CREATE GAME -->
+      <div class="card">
+        <h2>🆕 New Game</h2>
+        <div class="flex-row">
+          <div class="form-group">
+            <label for="groupNames">Group names (comma separated)</label>
+            <input
+              type="text"
+              id="groupNames"
+              placeholder="e.g. Alpha, Beta, Gamma"
+              value="Alpha, Beta, Gamma"
+            />
+          </div>
+          <button class="btn btn-primary" id="startGameBtn">Start Game</button>
+          <button class="btn btn-danger" id="resetGameBtn">Reset Game</button>
+        </div>
+        <div
+          id="createStatus"
+          class="status-msg"
+          style="margin-top: 1rem; display: none"
+        ></div>
+      </div>
+
+      <!-- GUESS FORM -->
+      <div class="card">
+        <h2>🎯 Make a Guess</h2>
+        <div class="flex-row">
+          <div class="form-group">
+            <label for="groupSelect">Group</label>
+            <select id="groupSelect">
+              <option value="">– no active game –</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="guessInput">Your guess (4 unique digits)</label>
+            <input
+              type="text"
+              id="guessInput"
+              placeholder="e.g. 1234"
+              maxlength="4"
+            />
+          </div>
+          <button class="btn btn-primary" id="submitGuessBtn">Guess</button>
+        </div>
+        <div
+          id="guessStatus"
+          class="status-msg"
+          style="margin-top: 1rem; display: none"
+        ></div>
+      </div>
+
+      <!-- GAME STATUS -->
+      <div class="card" id="gameStatusCard">
+        <h2>📊 Live Status</h2>
+        <div id="gameStatusContent">
+          <p class="empty-state">No active game. Start one above!</p>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // ----- CONFIG -----
+      const API_BASE = "http://localhost:5000"; // relative to current origin (assumes Flask on same port)
+      const REFRESH_INTERVAL = 2000; // ms
+
+      // ----- DOM refs -----
+      const groupNamesInput = document.getElementById("groupNames");
+      const startBtn = document.getElementById("startGameBtn");
+      const resetBtn = document.getElementById("resetGameBtn");
+      const createStatus = document.getElementById("createStatus");
+
+      const groupSelect = document.getElementById("groupSelect");
+      const guessInput = document.getElementById("guessInput");
+      const submitGuessBtn = document.getElementById("submitGuessBtn");
+      const guessStatus = document.getElementById("guessStatus");
+
+      const gameStatusContent = document.getElementById("gameStatusContent");
+
+      let refreshTimer = null;
+
+      // ----- helpers -----
+      function showStatus(el, message, type = "info") {
+        el.textContent = message;
+        el.style.display = "block";
+        el.className = `status-msg ${type}`;
+      }
+
+      function hideStatus(el) {
+        el.style.display = "none";
+      }
+
+      function clearStatus(el) {
+        el.style.display = "none";
+        el.className = "status-msg";
+      }
+
+      function apiCall(method, endpoint, body = null) {
+        const url = `${API_BASE}${endpoint}`;
+        const options = {
+          method,
+          headers: {
+            "Content-Type": "application/json",
+          },
+        };
+        if (body) {
+          options.body = JSON.stringify(body);
+        }
+        return fetch(url, options).then(async (res) => {
+          const data = await res.json();
+          if (!res.ok) {
+            throw new Error(data.error || `HTTP ${res.status}`);
+          }
+          return data;
+        });
+      }
+
+      // ----- Render game status -----
+      function renderGameStatus(data) {
+        if (!data.active) {
+          gameStatusContent.innerHTML = `<p class="empty-state">No active game. Start one above!</p>`;
+          // disable guess form
+          groupSelect.innerHTML = `<option value="">– no active game –</option>`;
+          return;
+        }
+
+        const groups = data.groups;
+        const groupNames = Object.keys(groups);
+
+        // Update guess dropdown
+        const currentVal = groupSelect.value;
+        groupSelect.innerHTML = groupNames
+          .map((name) => `<option value="${name}">${name}</option>`)
+          .join("");
+        if (currentVal && groupNames.includes(currentVal)) {
+          groupSelect.value = currentVal;
+        }
+
+        // Build group cards
+        let html = `<div class="group-grid">`;
+        for (const [name, info] of Object.entries(groups)) {
+          const target = info.target;
+          const secret = info.secret || "????"; // hidden if not provided
+          const guesses = info.guesses || [];
+          const lastGuess =
+            guesses.length > 0 ? guesses[guesses.length - 1] : null;
+          const hasWon = lastGuess && lastGuess.bulls === 4;
+
+          html += `
+                <div class="group-card" style="border-left-color: ${
+                  hasWon ? "#22c55e" : "#94a3b8"
+                }">
+                    <h3>
+                        <span>${name}</span>
+                        ${
+                          hasWon ? '<span class="badge win">🎉 Won!</span>' : ""
+                        }
+                    </h3>
+                    <div class="target">
+                        Target: <strong>${target}</strong>
+                        ${
+                          secret
+                            ? `<span class="secret">🔒 ${secret}</span>`
+                            : ""
+                        }
+                    </div>
+                    <div style="margin-top: 0.5rem;">
+                        <strong>Guesses</strong> (${guesses.length})
+                    </div>
+                    ${
+                      guesses.length === 0
+                        ? '<p class="empty-state">No guesses yet.</p>'
+                        : `
+                        <table class="guess-table">
+                            <thead><tr><th>#</th><th>Guess</th><th>Bulls</th><th>Cows</th></tr></thead>
+                            <tbody>
+                                ${guesses
+                                  .map(
+                                    (g, idx) => `
+                                    <tr>
+                                        <td>${idx + 1}</td>
+                                        <td>${g.guess}</td>
+                                        <td class="bulls">${g.bulls}</td>
+                                        <td class="cows">${g.cows}</td>
+                                    </tr>
+                                `
+                                  )
+                                  .join("")}
+                            </tbody>
+                        </table>
+                    `
+                    }
+                </div>
+            `;
+        }
+        html += `</div>`;
+        gameStatusContent.innerHTML = html;
+      }
+
+      // ----- Fetch and update -----
+      function refreshGameStatus() {
+        apiCall("GET", "/api/game")
+          .then((data) => {
+            renderGameStatus(data);
+          })
+          .catch((err) => {
+            // If game not active, the API returns 200 with {active:false} - we already handle.
+            // Network errors: we can still try to re-render from last known state?
+            console.warn("Refresh error:", err);
+          });
+      }
+
+      // ----- Start game -----
+      function startGame() {
+        const raw = groupNamesInput.value.trim();
+        if (!raw) {
+          showStatus(
+            createStatus,
+            "Please enter at least two group names.",
+            "error"
+          );
+          return;
+        }
+        const groups = raw
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean);
+        if (groups.length < 2) {
+          showStatus(createStatus, "Need at least 2 unique groups.", "error");
+          return;
+        }
+        // Check duplicates
+        if (new Set(groups).size !== groups.length) {
+          showStatus(createStatus, "Group names must be unique.", "error");
+          return;
+        }
+
+        startBtn.disabled = true;
+        hideStatus(createStatus);
+
+        apiCall("POST", "/api/game", { groups })
+          .then((data) => {
+            showStatus(
+              createStatus,
+              `✅ Game created with ${groups.length} groups!`,
+              "success"
+            );
+            refreshGameStatus(); // immediate update
+          })
+          .catch((err) => {
+            showStatus(createStatus, `❌ Error: ${err.message}`, "error");
+          })
+          .finally(() => {
+            startBtn.disabled = false;
+          });
+      }
+
+      // ----- Reset game -----
+      function resetGame() {
+        if (!confirm("Reset the game? All progress will be lost.")) return;
+        resetBtn.disabled = true;
+        apiCall("DELETE", "/api/game")
+          .then((data) => {
+            showStatus(createStatus, "🗑️ Game reset.", "info");
+            refreshGameStatus();
+          })
+          .catch((err) => {
+            showStatus(
+              createStatus,
+              `❌ Error resetting: ${err.message}`,
+              "error"
+            );
+          })
+          .finally(() => {
+            resetBtn.disabled = false;
+          });
+      }
+
+      // ----- Submit guess -----
+      function submitGuess() {
+        const group = groupSelect.value;
+        if (!group) {
+          showStatus(guessStatus, "Please select a group.", "error");
+          return;
+        }
+        const guess = guessInput.value.trim();
+        if (!/^\d{4}$/.test(guess) || new Set(guess).size !== 4) {
+          showStatus(
+            guessStatus,
+            "Guess must be exactly 4 unique digits (e.g. 1234).",
+            "error"
+          );
+          return;
+        }
+
+        submitGuessBtn.disabled = true;
+        hideStatus(guessStatus);
+
+        apiCall("POST", "/api/guess", { group, guess })
+          .then((data) => {
+            const wonMsg = data.won ? " 🎉 Cracked it!" : "";
+            showStatus(
+              guessStatus,
+              `✅ Bulls: ${data.bulls}, Cows: ${data.cows}${wonMsg}`,
+              "success"
+            );
+            guessInput.value = "";
+            refreshGameStatus(); // update immediately
+          })
+          .catch((err) => {
+            showStatus(guessStatus, `❌ ${err.message}`, "error");
+          })
+          .finally(() => {
+            submitGuessBtn.disabled = false;
+          });
+      }
+
+      // ----- Auto-refresh -----
+      function startAutoRefresh() {
+        if (refreshTimer) clearInterval(refreshTimer);
+        refreshTimer = setInterval(refreshGameStatus, REFRESH_INTERVAL);
+      }
+
+      // ----- Init -----
+      document.addEventListener("DOMContentLoaded", () => {
+        // Event listeners
+        startBtn.addEventListener("click", startGame);
+        resetBtn.addEventListener("click", resetGame);
+        submitGuessBtn.addEventListener("click", submitGuess);
+
+        // Press Enter to submit guess
+        guessInput.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") submitGuess();
+        });
+
+        // Initial load
+        refreshGameStatus();
+        startAutoRefresh();
+
+        // Cleanup timer on page unload (optional)
+        window.addEventListener("beforeunload", () => {
+          if (refreshTimer) clearInterval(refreshTimer);
+        });
+      });
+    </script>
+  </body>
+</html>
